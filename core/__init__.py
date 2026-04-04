@@ -1,0 +1,1 @@
+# CookPal — Core Processing Package
