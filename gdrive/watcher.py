@@ -18,7 +18,7 @@ from loguru import logger
 from google.oauth2 import service_account
 from googleapiclient.discovery import build
 
-from telegram.config import (
+from telegram_pipeline.config import (
     SUPABASE_URL,
     SUPABASE_SERVICE_ROLE_KEY,
 )

@@ -16,7 +16,7 @@ from dotenv import load_dotenv
 
 from gdrive.watcher import get_drive_service, load_state, list_new_files, mark_processed
 from gdrive.downloader import download_from_drive
-from telegram.pipeline import run_pipeline
+from telegram_pipeline.pipeline import run_pipeline
 
 load_dotenv()
 

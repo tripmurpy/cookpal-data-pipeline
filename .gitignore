@@ -20,6 +20,7 @@ env/
 
 # Google Drive credentials (SENSITIVE)
 gdrive/credentials.json
+gdrive/*.json
 gdrive/.watcher_state.json
 
 # IDE

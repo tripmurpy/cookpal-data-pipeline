@@ -8,7 +8,7 @@ Session disimpan in-memory selama bot berjalan.
 """
 
 import hashlib
-from telegram.config import AUTHORIZED_USERS
+from telegram_pipeline.config import AUTHORIZED_USERS
 
 
 # In-memory session store: { telegram_user_id: username }

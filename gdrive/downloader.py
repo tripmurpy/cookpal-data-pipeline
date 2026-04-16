@@ -9,7 +9,7 @@ import io
 from loguru import logger
 from googleapiclient.http import MediaIoBaseDownload
 
-from telegram.config import DOWNLOAD_DIR
+from telegram_pipeline.config import DOWNLOAD_DIR
 
 
 async def download_from_drive(service, file_metadata: dict) -> str | None:

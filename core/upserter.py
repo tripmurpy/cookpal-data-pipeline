@@ -2,7 +2,7 @@
 CookPal — Supabase pgvector Upserter
 ======================================
 Handles upsert of embedded chunks to Supabase pgvector.
-Table: recipe_embeddings
+Table: kb_documents
 """
 
 import os
@@ -30,16 +30,16 @@ def get_client() -> Client:
 async def upsert_to_supabase(
     chunks: list[dict],
     source: str = "telegram",
-    table: str = "recipe_embeddings",
+    table: str = "kb_documents",
 ) -> dict:
     """
     Upsert embedded chunks ke Supabase pgvector.
-    
+
     Args:
         chunks: List of chunks with "content", "embedding", "content_hash", "metadata"
         source: Source identifier ("telegram" or "gdrive")
         table: Target table name
-        
+
     Returns:
         Dict with upsert result stats
     """
@@ -49,14 +49,21 @@ async def upsert_to_supabase(
 
     for chunk in chunks:
         try:
+            source_file = chunk.get("metadata", {}).get("source_file", "")
+
             row = {
-                "content": chunk["content"],
+                "title": source_file,
+                "source": source,
+                "doc_type": "article",
+                "chunk_text": chunk["content"],
                 "embedding": chunk["embedding"],
                 "content_hash": chunk.get("content_hash", ""),
-                "source": source,
-                "source_file": chunk.get("metadata", {}).get("source_file", ""),
-                "chunk_index": chunk.get("metadata", {}).get("chunk_index", 0),
-                "token_count": chunk.get("metadata", {}).get("token_count", 0),
+                "metadata": {
+                    "source_file": source_file,
+                    "chunk_index": chunk.get("metadata", {}).get("chunk_index", 0),
+                    "token_count": chunk.get("metadata", {}).get("token_count", 0),
+                    "ingested_via": source,
+                },
             }
 
             client.table(table).upsert(

@@ -68,16 +68,27 @@ async def run_pipeline(file_path: str, source: str = "telegram") -> dict:
             logger.info(f"♻️ All chunks are duplicates: {file_path}")
             return result
 
-        # Step 3: Embedding
-        logger.info(f"🧠 Embedding: {len(new_chunks)} new chunks")
-        embedded_chunks = await embed_chunks(new_chunks)
+        # Step 3 & 4: Process in Batches (Embedding & Upserting)
+        batch_size = 250  # Proses per 250 chunk agar tidak terlalu berat dan progress terlihat berjalan
+        total_batches = (len(new_chunks) + batch_size - 1) // batch_size
+        total_upserted = 0
+        
+        logger.info(f"⚙️ Memulai proses Batching (Total: {len(new_chunks)} chunks, Max Batch Size: {batch_size})")
 
-        # Step 4: Upsert to Supabase
-        logger.info(f"📤 Upserting: {len(embedded_chunks)} chunks to Supabase")
-        upsert_result = await upsert_to_supabase(embedded_chunks, source=source)
+        for i in range(0, len(new_chunks), batch_size):
+            batch = new_chunks[i:i+batch_size]
+            batch_num = (i // batch_size) + 1
+            logger.info(f"🔄 [Batch {batch_num}/{total_batches}] Memproses {len(batch)} chunks...")
+            
+            # Embedding batch
+            embedded_batch = await embed_chunks(batch)
+            
+            # Upsert batch to Supabase
+            upsert_result = await upsert_to_supabase(embedded_batch, source=source)
+            total_upserted += len(embedded_batch)
 
         result["status"] = "success"
-        logger.info(f"✅ Pipeline complete: {file_path} — {len(embedded_chunks)} chunks ingested")
+        logger.info(f"✅ Pipeline complete: {file_path} — {total_upserted} chunks ingested")
 
     except Exception as e:
         result["status"] = "error"

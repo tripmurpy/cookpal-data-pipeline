@@ -8,7 +8,7 @@ Supports: CSV, PDF, TXT, DOCX, JSON, and URLs.
 import os
 import httpx
 from loguru import logger
-from telegram.config import DOWNLOAD_DIR, SUPPORTED_EXTENSIONS
+from telegram_pipeline.config import DOWNLOAD_DIR, SUPPORTED_EXTENSIONS
 
 
 async def download_file(file_path: str, file_name: str, bot_token: str) -> str | None:
@@ -24,7 +24,12 @@ async def download_file(file_path: str, file_name: str, bot_token: str) -> str |
         Path lokal file yang sudah didownload, atau None jika gagal.
     """
     try:
-        url = f"https://api.telegram.org/file/bot{bot_token}/{file_path}"
+        # Check if file_path is already a full URL (python-telegram-bot >= 20.0)
+        if file_path.startswith("http"):
+            url = file_path
+        else:
+            url = f"https://api.telegram.org/file/bot{bot_token}/{file_path}"
+        
         local_path = os.path.join(DOWNLOAD_DIR, file_name)
 
         async with httpx.AsyncClient() as client:

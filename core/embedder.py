@@ -47,7 +47,7 @@ async def embed_chunks(chunks: list[dict]) -> list[dict]:
 
         # Generate embeddings directly (handles batching internally if needed)
         # normalize_embeddings=True to return unit-length vectors (good for cosine similarity)
-        embeddings = model.encode(texts, normalize_embeddings=True, show_progress_bar=False)
+        embeddings = model.encode(texts, normalize_embeddings=True, show_progress_bar=True)
 
         # Attach embeddings to chunks
         for chunk, embedding in zip(chunks, embeddings):
